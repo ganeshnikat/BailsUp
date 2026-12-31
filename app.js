@@ -1,3 +1,4 @@
+
 const KEY = 'cricketMatch.v3';
 const $ = id => document.getElementById(id);
 let match = null;   // everything is derived from this, so undo and resume stay correct
@@ -74,7 +75,7 @@ function el(tag, text, cls) {
   if (cls) n.className = cls;
   return n;
 }
-const chips = balls => balls.map(e => el('span', label(e), 'ball' + (e.how ? ' w' : '')));
+const chips = balls => balls.map(e => el('span', label(e), 'ball ' + (e.how ? 'w' : e.kind !== 'run' ? e.kind : `r${e.extra}`)));
 
 function table(rows) {
   const t = document.createElement('table');
@@ -203,8 +204,17 @@ function crease() {
   fill('n', team, c.n, [...gone, c.s]);
   fill('b', 1 - team, c.b, match.players > 1 ? [lastOver] : []);
   $('n').parentElement.hidden = $('swap').hidden = alone();
-  $('crease').hidden = match.simple || isOver(i);
-  document.querySelector('details').hidden = match.simple;
+  $('crease').hidden = $('live').hidden = match.simple || isOver(i);
+  if (!match.simple) {
+    const { bat, bowl } = stats(i, match);
+    const batter = (k, star) => k === null ? null : `${player(team, k)}${star} ${bat.get(k)?.r ?? 0}(${bat.get(k)?.b ?? 0})`;
+    const w = bowl.get(c.b);
+    const bowler = c.b === null ? 'choose bowler' : `${player(1 - team, c.b)} ${overText(w?.balls ?? 0)}-${w?.r ?? 0}-${w?.w ?? 0}`;
+    $('live').replaceChildren(
+      el('span', [batter(c.s, '*'), batter(c.n, '')].filter(Boolean).join(', ') || 'choose batters'),
+      el('span', `Bowl: ${bowler}`));
+  }
+  $('editNames').hidden = match.simple;
 }
 
 function render() {
@@ -219,7 +229,7 @@ function render() {
     info += `. Target ${target()}`;
     if (!done) info += `. Need ${target() - t.runs} from ${match.overs * 6 - t.balls} balls. Required rate ${((target() - t.runs) * 6 / (match.overs * 6 - t.balls)).toFixed(2)}`;
   }
-  $('info').textContent = info;
+  $('info').replaceChildren(...statBoxes(i));
 
   const newOver = t.balls > 0 && t.balls % 6 === 0 && !t.overs.at(-1).length;
   let status = '';
@@ -336,9 +346,9 @@ $('how').onchange = wicketFields;
 $('wSave').onclick = () => {
   const how = $('how').value, del = $('wDel').value, c = match.now[match.inn];
   const needs = ['Caught', 'Run out', 'Stumped'].includes(how);
-  if (del === 'nb' && how !== 'Run out') return alert('Only a run out is allowed off a no ball.');
-  if (del === 'wd' && !['Run out', 'Stumped', 'Hit wicket'].includes(how)) return alert('That is not possible off a wide.');
-  if (needs && $('fielder').value === '') return alert('Choose the fielder.');
+  if (del === 'nb' && how !== 'Run out') return toast('Only a run out is allowed off a no ball.');
+  if (del === 'wd' && !['Run out', 'Stumped', 'Hit wicket'].includes(how)) return toast('That is not possible off a wide.');
+  if (needs && $('fielder').value === '') return toast('Choose the fielder.');
   const out = how === 'Run out' && $('who').value === 'n' && !alone() ? c.n : c.s;
   $('wicket').hidden = true;
   addBall(del || 'run', how === 'Run out' ? Math.max(0, Math.floor(Number($('wRuns').value))) : 0,
@@ -360,7 +370,7 @@ $('saveNames').onclick = () => {
   save(); render();
   $('editA').closest('details').open = false;
 };
-document.querySelector('details').ontoggle = e => {
+$('editNames').ontoggle = e => {
   if (e.target.open) ['editA', 'editB'].forEach((id, n) => $(id).value = match.names[n].join('\n'));
 };
 
@@ -374,8 +384,8 @@ $('undo').onclick = () => {
   save(); render();
 };
 
-$('end').onclick = () => {
-  if (!confirm('End this innings?')) return;
+$('end').onclick = async () => {
+  if (!await sure('End this innings?')) return;
   match.ended[match.inn] = true;
   pending = null;
   if (finished()) view = 'summary';
@@ -384,8 +394,8 @@ $('end').onclick = () => {
 
 $('next').onclick = () => { match.inn = 1; save(); render(); ask(); };
 
-document.querySelectorAll('.new').forEach(b => b.onclick = () => {
-  if (!confirm('Delete this match and series, and start again?')) return;
+document.querySelectorAll('.new').forEach(b => b.onclick = async () => {
+  if (!await sure('Delete this match and series, and start again?')) return;
   try { localStorage.removeItem(KEY); } catch {}
   match = null; pending = null; view = 'match';
   render();
@@ -599,17 +609,42 @@ $('players').oninput = () => { typedCount = true; };
   if (!typedCount) $('players').value = count || 8;
 });
 
+function validate() {
+  const errors = [];
+  document.querySelectorAll('.bad').forEach(x => x.classList.remove('bad'));
+  const fail = (id, message) => errors.push([id, message]);
+  const whole = (id, label, min, max) => {
+    const v = $(id).value, n = Number(v);
+    if (v === '' || !Number.isInteger(n) || n < min || n > max) fail(id, `${label} must be a whole number from ${min} to ${max}.`);
+  };
+  const a = $('teamA').value.trim(), b = $('teamB').value.trim();
+  if (!a) fail('teamA', 'Enter a name for Team A.');
+  if (!b) fail('teamB', 'Enter a name for Team B.');
+  else if (a.toLowerCase() === b.toLowerCase()) fail('teamB', 'The two teams need different names.');
+  whole('players', 'Players per side', $('single').checked ? 1 : 2, 30);
+  whole('overs', 'Overs', 1, 50);
+  whole('series', 'Matches in series', 1, 15);
+  whole('wide', 'Runs for a wide', 0, 10);
+  whole('noball', 'Runs for a no-ball', 0, 10);
+  if ($('target').value || $('target').validity.badInput) whole('target', 'Target', 1, 1000);
+  for (const id of ['namesA', 'namesB']) {
+    const names = $(id).value.split('\n').map(x => x.trim().toLowerCase()).filter(Boolean);
+    const team = `Team ${id.at(-1)}`;
+    if (new Set(names).size !== names.length) fail(id, `${team} has the same player name twice.`);
+    if (names.length > Number($('players').value)) fail(id, `${team} has more names than players per side.`);
+  }
+  $('error').replaceChildren(...errors.map(([, message]) => el('span', message)));
+  errors.forEach(([id]) => $(id).classList.add('bad'));
+  if (errors.length) $(errors[0][0]).focus();
+  return !errors.length;
+}
+$('setup').addEventListener('input', e => e.target.classList.remove('bad'));
+
 $('start').onclick = () => {
   const num = id => Number($(id).value);
   const teams = [$('teamA').value.trim(), $('teamB').value.trim()];
   const single = $('single').checked;
-  const whole = (id, min) => Number.isInteger(num(id)) && num(id) >= min && $(id).value !== '';
-  if (!teams[0] || !teams[1] || !whole('players', single ? 1 : 2) || !whole('overs', 1) ||
-      !whole('series', 1) || !whole('wide', 0) || !whole('noball', 0) || ($('target').value && !whole('target', 1))) {
-    $('error').textContent = 'Fill in both team names and use whole numbers. Without single batting, each side needs 2 players.';
-    return;
-  }
-  $('error').textContent = '';
+  if (!validate()) return;
   const chase = num('target');
   match = {
     teams, single, players: num('players'), overs: num('overs'), wide: num('wide'), noball: num('noball'),
@@ -622,6 +657,7 @@ $('start').onclick = () => {
     target: chase, inn: chase ? 1 : 0, log: [[], []], ended: [false, false]
   };
   view = 'match';
+  requestAnimationFrame(() => scrollTo(0, 0));
   save(); render(); ask();
 };
 
@@ -632,3 +668,308 @@ try {
 if (match && finished()) view = 'summary';
 render();
 ask();
+
+function toast(message) { $('toastText').textContent = message; $('toast').showModal(); }
+function sure(message) {
+  $('sureText').textContent = message;
+  $('sure').returnValue = '';
+  $('sure').showModal();
+  return new Promise(done => $('sure').onclose = () => done($('sure').returnValue === 'yes'));
+}
+function demo() {
+  const names = [['Amit', 'Rahul', 'Kiran', 'Sachin', 'Omkar'], ['Sameer', 'Vikas', 'Nitin', 'Prasad', 'Yogesh']];
+  match = { teams: ['Tigers', 'Lions'], single: true, players: 5, overs: 2, wide: 1, noball: 1, total: 3, results: [],
+    names, simple: false, target: 0, first: 0, inn: 0, log: [[], []], now: [blank(), blank()], ended: [false, false] };
+  const play = balls => [...balls].forEach(x => {
+    const c = match.now[match.inn], out = match.log[match.inn].filter(e => e.how).map(e => e.out);
+    const free = () => names[0].map((_, k) => k).find(k => !out.includes(k) && k !== c.s && k !== c.n);
+    c.s ??= free();
+    if (!alone()) c.n ??= free();
+    c.b ??= Math.floor(totals(match.inn).balls / 6) % 2 + 2;
+    if (x === 'W') addBall('run', 0, { how: 'Bowled', out: c.s, fielder: null });
+    else addBall('run', Number(x));
+  });
+  const next = () => {
+    const { results, ...last } = match;
+    match = { ...last, results: [...results, last], first: 1 - last.first, inn: 0, log: [[], []], now: [blank(), blank()], ended: [false, false] };
+  };
+  play('41062 1W41126'.replace(' ', '')); match.inn = 1; play('64126444'); next();
+  play('1462W4160241'); match.inn = 1; play('10W120410101'); next();
+  play('2416014W6121'); match.inn = 1; play('461246');
+  view = 'match';
+  $('fx').className = '';
+  save(); render(); scrollTo(0, 0);
+}
+$('demo').onclick = demo;
+
+let tab = 'live';
+const wide = matchMedia('(min-width: 860px)');
+const baseRender = render;
+render = function () {
+  baseRender();
+  if (match) $('tossScreen').hidden = true;
+  const split = !!match && view === 'match' && wide.matches;
+  document.body.classList.toggle('split', split);
+  $('nav').hidden = !match || !['match', 'viewer'].includes(view);
+  $('viewer').hidden = !match || !(view === 'viewer' || split);
+  document.querySelectorAll('[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === view));
+  if (!$('viewer').hidden) renderViewer();
+};
+
+// ready-made commentary lines, rotated so repeats don't read the same
+const LINES = {
+  0: ['Dot ball, good length.', 'No run, straight to the fielder.', 'Beaten! Nothing off that.'],
+  1: ['Pushed away for a single.', 'Quick single taken.'],
+  2: ['Good running, they come back for two.', 'Placed in the gap for a couple.'],
+  3: ['Excellent running, three runs!'],
+  4: ['FOUR! Cracked to the boundary.', 'FOUR! Beautifully timed, no chance for the fielder.'],
+  6: ['SIX! That has gone a long way!', 'SIX! Clean hit, out of the ground.'],
+  5: ['Extra runs taken!'],
+  wd: ['Wide ball, the bowler strays off line.'], nb: ['No ball! The bowler oversteps.'],
+  b: ['Byes, it sneaks past everyone.'], lb: ['Leg byes, off the pads.'],
+  Bowled: ['BOWLED HIM! The stumps are shattered.'], Caught: ['OUT! Taken cleanly, a fine catch.'],
+  LBW: ['OUT! Trapped plumb in front.'], 'Run out': ['RUN OUT! A direct chance and he is short.'],
+  Stumped: ['STUMPED! Lightning work behind the stumps.'], 'Hit wicket': ['Hit wicket! What an unlucky way to go.'],
+  Out: ['OUT! The bowler strikes.']
+};
+
+function commentary(i) {
+  const runs = {}, spell = {}, out = [];
+  let balls = 0;
+  match.log[i].forEach((e, n) => {
+    const legal = e.kind !== 'wd' && e.kind !== 'nb';
+    const at = `${Math.floor(balls / 6)}.${balls % 6 + 1}`;
+    if (legal) balls++;
+    const key = e.how || (e.kind === 'run' ? (LINES[e.extra] ? e.extra : 5) : e.kind);
+    let text = LINES[key][n % LINES[key].length];
+    if (e.runs && (e.how || e.kind !== 'run')) text += ` ${e.runs} run(s) added.`;
+    const special = [];
+    if (!match.simple) {
+      const { s, b } = e.p, team = battingTeam(i);
+      text = `${player(1 - team, b)} to ${player(team, s)}: ${text}`;
+      const before = runs[s] || 0;
+      runs[s] = before + (e.kind === 'run' || e.kind === 'nb' ? e.extra : 0);
+      for (const [mark, line] of [[50, 'FIFTY'], [100, 'HUNDRED']]) {
+        if (before < mark && runs[s] >= mark) special.push(`${line} for ${player(team, s)}! Raise the bat, what an innings.`);
+      }
+      // wides and no balls without a wicket do not break a hat-trick
+      if (legal || e.how) {
+        spell[b] = e.how && e.how !== 'Run out' ? (spell[b] || 0) + 1 : 0;
+        if (spell[b] === 3) special.push(`HAT-TRICK! ${player(1 - team, b)} has three wickets in three balls!`);
+      }
+    }
+    out.push(el('div', `${at}  ${text}`, 'feed'));
+    special.forEach(line => out.push(el('div', line, 'feed special')));
+    if (legal && balls % 6 === 0) out.push(el('div', `End of over ${balls / 6}: ${totals(i).overs[balls / 6 - 1].reduce((sum, x) => sum + x.runs, 0)} runs from it.`, 'feed over'));
+  });
+  if (finished() && i === 1) out.push(el('div', `That is the match! ${result()}.`, 'feed special'));
+  return out.reverse();
+}
+
+function thisOver(i) {
+  const overs = totals(i).overs, last = overs.at(-1).length ? overs.at(-1) : overs.at(-2) || [];
+  const row = el('div', 'This over ');
+  row.append(...chips(last));
+  return row;
+}
+
+function box(title, value, cls = 'stat') {
+  const n = el('div', '', cls);
+  n.append(el('small', title), el('b', value));
+  return n;
+}
+
+function statBoxes(i) {
+  const t = totals(i), left = match.overs * 6 - t.balls;
+  const nodes = [box('Overs', `${overText(t.balls)} / ${match.overs}`), box('CRR', rate(t))];
+  if (i === 1) {
+    nodes.push(box('Target', target()));
+    if (!isOver(i)) nodes.push(box('Need', `${target() - t.runs} off ${left}`), box('RRR', ((target() - t.runs) * 6 / left).toFixed(2)));
+  }
+  return nodes;
+}
+
+// two batters side by side, then the bowler's figures and this over
+function playerBoxes(i) {
+  const { bat, bowl } = stats(i, match), c = match.now[i], team = battingTeam(i), t = totals(i);
+  const row = el('div', '', 'players');
+  [c.s, c.n].forEach((k, n) => {
+    if (k === null) return;
+    const p = bat.get(k) || { r: 0, b: 0, f: 0, x: 0 };
+    const card = box(`${player(team, k)}${n ? '' : ' *'}`, `${p.r} (${p.b})`, 'pbox');
+    card.append(el('small', `4s ${p.f}  6s ${p.x}  SR ${p.b ? (p.r * 100 / p.b).toFixed(0) : '-'}`));
+    row.append(card);
+  });
+  // between overs, keep showing the bowler who has just finished
+  const last = match.log[i].at(-1);
+  const b = c.b ?? last?.p.b;
+  if (b === undefined) return [row];
+  const w = bowl.get(b) || { balls: 0, r: 0, w: 0, m: 0 };
+  const card = box(`Bowler: ${player(1 - team, b)}`, `${overText(w.balls)}-${w.m}-${w.r}-${w.w}`, 'pbox bowler');
+  const current = c.b === null ? t.overs.at(-2) || [] : t.overs.at(-1);
+  card.append(el('small', `O-M-R-W  Econ ${w.balls ? (w.r * 6 / w.balls).toFixed(2) : '-'}  This over: ${current.reduce((sum, e) => sum + e.runs, 0)} runs`));
+  return [row, card];
+}
+
+function inningsBreak() {
+  const t = totals(0), team = battingTeam(0);
+  const all = match.log[0];
+  const extras = all.reduce((sum, e) => sum + (e.kind === 'run' ? 0 : e.kind === 'nb' ? e.runs - e.extra : e.runs), 0);
+  const count = n => all.filter(e => (e.kind === 'run' || e.kind === 'nb') && e.extra === n).length;
+  const card = el('div', '', 'break');
+  const figures = el('div', '', 'stats');
+  figures.append(box('Runs', t.runs), box('Wickets', t.wickets), box('Overs', overText(t.balls)), box('RR', rate(t)),
+    box('4s', count(4)), box('6s', count(6)), box('Extras', extras));
+  card.append(el('h3', `Innings break: ${match.teams[team]}`), figures);
+  if (!match.simple) {
+    const { bat, bowl } = stats(0, match);
+    const [bk, bp] = [...bat].sort((x, y) => y[1].r - x[1].r)[0] || [];
+    const [wk, wp] = [...bowl].sort((x, y) => y[1].w - x[1].w || x[1].r - y[1].r)[0] || [];
+    if (bp) card.append(el('p', `Top batter: ${player(team, bk)} ${bp.r} (${bp.b})`));
+    if (wp) card.append(el('p', `Best bowler: ${player(1 - team, wk)} ${wp.w}/${wp.r}`));
+  }
+  card.append(el('b', `${match.teams[1 - team]} need ${target()} to win`));
+  return card;
+}
+
+// newest first: second innings, innings break, then first innings
+function fullCommentary(i) {
+  if (match.target) return commentary(1);
+  if (i === 1) return [...commentary(1), inningsBreak(), ...commentary(0)];
+  return isOver(0) ? [inningsBreak(), ...commentary(0)] : commentary(0);
+}
+
+function renderViewer() {
+  const i = match.inn, t = totals(i), team = battingTeam(i);
+  $('vTitle').textContent = `${match.teams[0]} v ${match.teams[1]}`;
+  $('vScore').textContent = `${match.teams[team]} ${t.runs}/${t.wickets}`;
+  $('vInfo').className = 'stats';
+  $('vInfo').replaceChildren(...(finished() ? [el('b', result())] : statBoxes(i)));
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  let nodes;
+  if (tab === 'card') nodes = card(match, i);
+  else if (tab === 'series') nodes = seriesNodes();
+  else {
+    nodes = [thisOver(i), ...fullCommentary(i)];
+    if (!match.simple && !finished()) {
+      nodes.unshift(...playerBoxes(i));
+    }
+  }
+  $('vBody').replaceChildren(...nodes);
+}
+
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; renderViewer(); });
+document.querySelectorAll('[data-call]').forEach(b => b.onclick = () => {
+  $('call').value = b.dataset.call;
+  document.querySelectorAll('[data-call]').forEach(x => x.classList.toggle('on', x === b));
+});
+const step = toToss => { $('setup').hidden = toToss; $('tossScreen').hidden = !toToss; scrollTo(0, 0); };
+$('toToss').onclick = () => { if (validate()) step(true); };
+$('backSetup').onclick = () => step(false);
+wide.onchange = () => render();
+render();
+
+// ---------- live link (Firebase Realtime Database over its REST API) ----------
+const LIVE_DB = ''; // paste your database URL, e.g. https://your-project-default-rtdb.firebaseio.com
+const LIVE_KEY = 'cricketLive';
+const watchId = new URLSearchParams(location.search).get('watch');
+
+const liveInfo = () => { try { return JSON.parse(localStorage.getItem(LIVE_KEY)); } catch { return null; } };
+let sending = false, again = false;
+
+async function push() {
+  const live = liveInfo();
+  if (!LIVE_DB || !live || !match || watchId) return;
+  if (sending) { again = true; return; } // one upload at a time, so an older score never wins
+  sending = true;
+  try {
+    const res = await fetch(`${LIVE_DB}/matches/${live.id}.json`, {
+      method: 'PUT', body: JSON.stringify({ key: live.key, data: JSON.stringify(match) })
+    });
+    if (!res.ok) throw new Error(res.status);
+    $('saved').textContent = 'Saved. Live score updated.';
+  } catch {
+    $('saved').textContent = 'Saved on this device. Live score will update later.';
+  }
+  sending = false;
+  if (again) { again = false; push(); }
+}
+
+const localSave = save;
+save = function () { localSave(); push(); };
+addEventListener('online', push);
+setInterval(() => { if ($('saved').textContent.includes('later')) push(); }, 15000);
+
+async function shareLive() {
+  const random = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, '0')).join('');
+  if (!liveInfo()) localStorage.setItem(LIVE_KEY, JSON.stringify({ id: random(), key: random() }));
+  push();
+  const url = `${location.origin}${location.pathname}?watch=${liveInfo().id}`;
+  showLink(url);
+}
+
+function showLink(url) {
+  toast(`Match ID: ${liveInfo().id}`);
+  const link = el('a', url);
+  link.href = url;
+  link.target = '_blank';
+  link.style.cssText = 'display:block;margin-top:8px;overflow-wrap:anywhere';
+  const copy = el('button', 'Copy link');
+  copy.type = 'button';
+  copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(url); copy.textContent = 'Copied'; }
+    catch { copy.textContent = 'Press and hold the link to copy'; }
+  };
+  $('toastText').append(link, copy);
+}
+
+if (!watchId) {
+  for (const id of ['match', 'summary']) {
+    const button = el('button', 'Share live link', 'primary');
+    button.onclick = shareLive;
+    $(id).insertBefore(button, $(id).children[1]);
+  }
+  // a new match gets a new link; the next match of a series keeps the same one
+  $('start').addEventListener('click', () => { localStorage.removeItem(LIVE_KEY); });
+  $('demo').addEventListener('click', () => { localStorage.removeItem(LIVE_KEY); });
+} else {
+  // viewer only: never touches this device's own match
+  const note = el('h2', 'Waiting for the live score…');
+  document.querySelector('main').prepend(note);
+  const umpireRender = render;
+  render = function () {
+    umpireRender();
+    for (const id of ['setup', 'tossScreen', 'nav', 'match', 'summary', 'details']) $(id).hidden = true;
+    note.hidden = !!match;
+  };
+  save = () => {};
+  match = null;
+  view = 'viewer';
+  if ($('pick').open) $('pick').close();
+  $('viewer').querySelector('p:last-child').textContent = 'Read only. Updates by itself after every ball.';
+  render();
+  if (!LIVE_DB) {
+    // testing mode: read the umpire's match saved in this same browser
+    let shown;
+    const read = () => {
+      const data = liveInfo()?.id === watchId ? localStorage.getItem(KEY) : null;
+      if (data === shown) return;
+      shown = data;
+      match = data ? JSON.parse(data) : null;
+      note.textContent = 'No match found for this link in this browser.';
+      render();
+    };
+    addEventListener('storage', read);
+    setInterval(read, 2000);
+    read();
+  } else {
+    const stream = new EventSource(`${LIVE_DB}/matches/${encodeURIComponent(watchId)}/data.json`);
+    stream.addEventListener('put', e => {
+      const { data } = JSON.parse(e.data);
+      if (!data) { note.textContent = 'No match found for this link yet.'; return; }
+      match = JSON.parse(data);
+      render();
+    });
+  }
+}

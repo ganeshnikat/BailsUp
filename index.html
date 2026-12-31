@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cricket Score Counter</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cricket Scorer</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
+<div id="nav" class="row" hidden><button data-go="match">Umpire</button><button data-go="viewer">Viewer (live)</button></div>
 <section id="setup">
   <div class="hero">
     <svg viewBox="0 0 400 180" role="img" aria-label="Bat hitting a ball in front of the stumps">
@@ -32,18 +33,24 @@
   <label>Runs for a wide <input id="wide" type="number" min="0" value="1"></label>
   <label>Runs for a no-ball <input id="noball" type="number" min="0" value="1"></label>
   <label class="check"><input id="single" type="checkbox" checked> Last player bats alone</label>
+  <label>Chasing only? Enter target <input id="target" type="number" min="1" placeholder="Leave empty for a full match"></label>
+  <p id="error" role="alert"></p>
+  <button type="button" id="toToss" class="primary">Continue to toss</button>
+</section>
+<section id="tossScreen" hidden>
+  <h2>Toss</h2>
   <fieldset><legend>Toss</legend>
     <label>Who calls <select id="caller"><option value="0">Team A</option><option value="1">Team B</option></select></label>
-    <label>Call <select id="call"><option>Heads</option><option>Tails</option></select></label>
+    <div class="row"><button type="button" class="side on" data-call="Heads">Heads</button><button type="button" class="side" data-call="Tails">Tails</button></div>
+    <label hidden>Call <select id="call"><option>Heads</option><option>Tails</option></select></label>
     <div id="coinFace">🏏</div>
     <button type="button" id="toss">Flip coin</button>
     <p id="coin" role="status"></p>
     <div id="choose" class="row" hidden><button type="button" data-choose="bat">Bat</button><button type="button" data-choose="bowl">Bowl</button></div>
   </fieldset>
   <label>Batting first <select id="first"><option value="0">Team A</option><option value="1">Team B</option></select></label>
-  <label>Chasing only? Enter target <input id="target" type="number" min="1" placeholder="Leave empty for a full match"></label>
-  <p id="error" role="alert"></p>
   <button id="start" class="primary">Start match</button>
+  <button type="button" id="backSetup">Back to setup</button>
 </section>
 
 <section id="match" hidden>
@@ -51,12 +58,13 @@
   <div id="score"></div>
   <p id="info"></p>
   <p id="status" role="status"></p>
-  <div id="crease">
+  <p id="live"></p>
+  <details id="crease"><summary>Change batters or bowler</summary>
     <label>Striker <select id="s"></select></label>
     <label>Non-striker <select id="n"></select></label>
     <label>Bowler <select id="b"></select></label>
     <button id="swap">Swap strike</button>
-  </div>
+  </details>
   <div id="over"></div>
   <div id="wicket" hidden>
     <label>Delivery <select id="wDel"><option value="">Normal</option><option value="wd">Wide</option><option value="nb">No ball</option></select></label>
@@ -75,7 +83,7 @@
   <div class="row"><button id="undo">Undo</button><button id="end">End innings</button><button class="new">New match</button></div>
   <button class="all">All match details</button>
   <button id="toSummary" class="primary">View summary</button>
-  <details><summary>Edit player names</summary><textarea id="editA" rows="8"></textarea><textarea id="editB" rows="8"></textarea><button id="saveNames">Save names</button></details>
+  <details id="editNames"><summary>Edit player names</summary><textarea id="editA" rows="8"></textarea><textarea id="editB" rows="8"></textarea><button id="saveNames">Save names</button></details>
   <h3>Scorecard</h3>
   <div id="history"></div>
   <p id="saved"></p>
@@ -88,6 +96,7 @@
   <label id="mosBox">Player of the series <select id="mos"></select></label>
   <div class="row"><button id="shareImage" class="primary">Share scorecard</button><button id="shareText">Plain text</button></div>
   <p id="shared" role="status"></p>
+  <div id="out"></div>
   <div id="nextBox">
     <label>Batting first in the next match <select id="nextFirst"></select></label>
     <button id="nextMatch" class="primary">Start next match</button>
@@ -101,9 +110,18 @@
   <div id="detailsBody"></div>
   <button id="close" class="primary">Back to match</button>
 </section>
+<section id="viewer" hidden>
+  <h2 id="vTitle"></h2>
+  <div class="live"><div id="vScore"></div><p id="vInfo"></p></div>
+  <div class="row"><button data-tab="live">Live</button><button data-tab="card">Scorecard</button><button data-tab="series">Series</button></div>
+  <div id="vBody"></div>
+  <p>Read only. In this demo it updates from the umpire screen on this device.</p>
+</section>
 </main>
 <dialog id="pick"><h3 id="pickTitle"></h3><div id="pickList"></div><div class="row"><button id="pickUndo">Undo last ball</button><button id="pickLater">Close</button></div></dialog>
 <div id="fx" aria-hidden="true"></div>
+<dialog id="toast"><form method="dialog"><p id="toastText"></p><button>OK</button></form></dialog>
+<dialog id="sure"><form method="dialog"><p id="sureText"></p><div class="row"><button value="yes" class="primary">Yes</button><button value="no">No</button></div></form></dialog>
 <script src="app.js"></script>
 </body>
 </html>
