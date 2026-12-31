@@ -676,31 +676,6 @@ function sure(message) {
   $('sure').showModal();
   return new Promise(done => $('sure').onclose = () => done($('sure').returnValue === 'yes'));
 }
-function demo() {
-  const names = [['Amit', 'Rahul', 'Kiran', 'Sachin', 'Omkar'], ['Sameer', 'Vikas', 'Nitin', 'Prasad', 'Yogesh']];
-  match = { teams: ['Tigers', 'Lions'], single: true, players: 5, overs: 2, wide: 1, noball: 1, total: 3, results: [],
-    names, simple: false, target: 0, first: 0, inn: 0, log: [[], []], now: [blank(), blank()], ended: [false, false] };
-  const play = balls => [...balls].forEach(x => {
-    const c = match.now[match.inn], out = match.log[match.inn].filter(e => e.how).map(e => e.out);
-    const free = () => names[0].map((_, k) => k).find(k => !out.includes(k) && k !== c.s && k !== c.n);
-    c.s ??= free();
-    if (!alone()) c.n ??= free();
-    c.b ??= Math.floor(totals(match.inn).balls / 6) % 2 + 2;
-    if (x === 'W') addBall('run', 0, { how: 'Bowled', out: c.s, fielder: null });
-    else addBall('run', Number(x));
-  });
-  const next = () => {
-    const { results, ...last } = match;
-    match = { ...last, results: [...results, last], first: 1 - last.first, inn: 0, log: [[], []], now: [blank(), blank()], ended: [false, false] };
-  };
-  play('41062 1W41126'.replace(' ', '')); match.inn = 1; play('64126444'); next();
-  play('1462W4160241'); match.inn = 1; play('10W120410101'); next();
-  play('2416014W6121'); match.inn = 1; play('461246');
-  view = 'match';
-  $('fx').className = '';
-  save(); render(); scrollTo(0, 0);
-}
-$('demo').onclick = demo;
 
 let tab = 'live';
 const wide = matchMedia('(min-width: 860px)');
@@ -932,7 +907,6 @@ if (!watchId) {
   }
   // a new match gets a new link; the next match of a series keeps the same one
   $('start').addEventListener('click', () => { localStorage.removeItem(LIVE_KEY); });
-  $('demo').addEventListener('click', () => { localStorage.removeItem(LIVE_KEY); });
 } else {
   // viewer only: never touches this device's own match
   const note = el('h2', 'Waiting for the live score…');
