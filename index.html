@@ -3,125 +3,228 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cricket Scorer</title>
+<title>BailsUp</title>
+<meta name="apple-mobile-web-app-title" content="BailsUp">
+<meta name="description" content="BailsUp: toss, score and share every cricket match">
+<meta name="theme-color" content="#0c2a33">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="scene" aria-hidden="true">
+  <svg class="stadium" viewBox="0 0 1400 230" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <radialGradient id="glow"><stop offset="0" stop-color="#fff3c4" stop-opacity=".5"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+      <pattern id="crowd" width="60" height="30" patternUnits="userSpaceOnUse"><g opacity=".5"><circle cx="16" cy="10" r="1.5" fill="#f5cf6b"/><circle cx="47" cy="13" r="1.5" fill="#7fb7e6"/><circle cx="10" cy="3" r="1.5" fill="#f5cf6b"/><circle cx="2" cy="13" r="1.5" fill="#8fd0a8"/><circle cx="59" cy="10" r="1.5" fill="#f5cf6b"/><circle cx="15" cy="17" r="1.5" fill="#8fd0a8"/><circle cx="24" cy="9" r="1.5" fill="#e9efeb"/><circle cx="53" cy="4" r="1.5" fill="#d8675f"/><circle cx="14" cy="1" r="1.5" fill="#d8675f"/><circle cx="52" cy="9" r="1.5" fill="#e9efeb"/><circle cx="11" cy="10" r="1.5" fill="#d8675f"/><circle cx="41" cy="28" r="1.5" fill="#d8675f"/><circle cx="6" cy="28" r="1.5" fill="#8fd0a8"/><circle cx="22" cy="22" r="1.5" fill="#7fb7e6"/><circle cx="33" cy="8" r="1.5" fill="#e9efeb"/><circle cx="16" cy="16" r="1.5" fill="#d8675f"/><circle cx="6" cy="27" r="1.5" fill="#8fd0a8"/><circle cx="54" cy="10" r="1.5" fill="#f5cf6b"/><circle cx="59" cy="10" r="1.5" fill="#8fd0a8"/><circle cx="46" cy="29" r="1.5" fill="#d8675f"/><circle cx="55" cy="25" r="1.5" fill="#8fd0a8"/><circle cx="13" cy="14" r="1.5" fill="#7fb7e6"/><circle cx="39" cy="10" r="1.5" fill="#7fb7e6"/><circle cx="29" cy="6" r="1.5" fill="#e9efeb"/><circle cx="20" cy="9" r="1.5" fill="#f5cf6b"/><circle cx="6" cy="2" r="1.5" fill="#7fb7e6"/><circle cx="41" cy="9" r="1.5" fill="#8fd0a8"/><circle cx="35" cy="21" r="1.5" fill="#7fb7e6"/><circle cx="45" cy="11" r="1.5" fill="#e9efeb"/><circle cx="44" cy="7" r="1.5" fill="#f5cf6b"/><circle cx="27" cy="7" r="1.5" fill="#7fb7e6"/><circle cx="18" cy="6" r="1.5" fill="#d8675f"/><circle cx="28" cy="24" r="1.5" fill="#8fd0a8"/><circle cx="21" cy="21" r="1.5" fill="#8fd0a8"/></g></pattern>
+    </defs>
+    <path d="M167 165L168 80h4L173 165z" fill="#35525c"/><circle cx="170" cy="70" r="62" fill="url(#glow)"/><rect x="148" y="59" width="44" height="23" rx="4" fill="#23404a"/><g fill="#fff6d8"><circle cx="155" cy="66" r="3.4"/><circle cx="155" cy="75" r="3.4"/><circle cx="165" cy="66" r="3.4"/><circle cx="165" cy="75" r="3.4"/><circle cx="175" cy="66" r="3.4"/><circle cx="175" cy="75" r="3.4"/><circle cx="185" cy="66" r="3.4"/><circle cx="185" cy="75" r="3.4"/></g><path d="M557 165L558 104h4L563 165z" fill="#35525c"/><circle cx="560" cy="94" r="62" fill="url(#glow)"/><rect x="538" y="83" width="44" height="23" rx="4" fill="#23404a"/><g fill="#fff6d8"><circle cx="545" cy="90" r="3.4"/><circle cx="545" cy="99" r="3.4"/><circle cx="555" cy="90" r="3.4"/><circle cx="555" cy="99" r="3.4"/><circle cx="565" cy="90" r="3.4"/><circle cx="565" cy="99" r="3.4"/><circle cx="575" cy="90" r="3.4"/><circle cx="575" cy="99" r="3.4"/></g><path d="M837 165L838 104h4L843 165z" fill="#35525c"/><circle cx="840" cy="94" r="62" fill="url(#glow)"/><rect x="818" y="83" width="44" height="23" rx="4" fill="#23404a"/><g fill="#fff6d8"><circle cx="825" cy="90" r="3.4"/><circle cx="825" cy="99" r="3.4"/><circle cx="835" cy="90" r="3.4"/><circle cx="835" cy="99" r="3.4"/><circle cx="845" cy="90" r="3.4"/><circle cx="845" cy="99" r="3.4"/><circle cx="855" cy="90" r="3.4"/><circle cx="855" cy="99" r="3.4"/></g><path d="M1227 165L1228 80h4L1233 165z" fill="#35525c"/><circle cx="1230" cy="70" r="62" fill="url(#glow)"/><rect x="1208" y="59" width="44" height="23" rx="4" fill="#23404a"/><g fill="#fff6d8"><circle cx="1215" cy="66" r="3.4"/><circle cx="1215" cy="75" r="3.4"/><circle cx="1225" cy="66" r="3.4"/><circle cx="1225" cy="75" r="3.4"/><circle cx="1235" cy="66" r="3.4"/><circle cx="1235" cy="75" r="3.4"/><circle cx="1245" cy="66" r="3.4"/><circle cx="1245" cy="75" r="3.4"/></g>
+    <path d="M0 128Q700 172 1400 128V230H0z" fill="#17363d"/>
+    <path d="M0 136Q700 180 1400 136V206H0z" fill="url(#crowd)"/>
+    <path d="M0 168Q700 200 1400 168V176Q700 208 0 176z" fill="#0f282e"/>
+    <path d="M0 204H1400V230H0z" fill="#0f4a36"/>
+    <path d="M0 204H1400" stroke="#f5cf6b" stroke-opacity=".5" stroke-width="2"/>
+  </svg>
+  <svg class="field" viewBox="0 0 400 600" preserveAspectRatio="none"><g fill="#fff" opacity=".055"><path d="M-8 0L-840 600h130L18 0z"/><path d="M44 0L-580 600h130L70 0z"/><path d="M96 0L-320 600h130L122 0z"/><path d="M148 0L-60 600h130L174 0z"/><path d="M200 0L200 600h130L226 0z"/><path d="M252 0L460 600h130L278 0z"/><path d="M304 0L720 600h130L330 0z"/><path d="M356 0L980 600h130L382 0z"/></g></svg>
+  <svg class="pitch" viewBox="0 0 300 500" preserveAspectRatio="xMidYMax meet">
+    <path d="M128 0H172L262 500H38z" fill="#c9a86a" opacity=".3"/>
+    <g stroke="#fff" stroke-opacity=".4" stroke-width="3" fill="none"><path d="M96 46H204M14 420H286"/><path d="M40 470H260" stroke-width="4"/></g>
+  </svg>
+</div>
 <main>
-<div id="nav" class="row" hidden><button data-go="match">Umpire</button><button data-go="viewer">Viewer (live)</button></div>
+<div id="nav" hidden><span class="brand">BailsUp</span><div class="segment"><button data-go="match">Score</button><button data-go="viewer">Live view</button></div></div>
+
 <section id="setup">
+  <header><h1 class="brand">BailsUp</h1></header>
   <div class="hero">
-    <svg viewBox="0 0 400 180" role="img" aria-label="Bat hitting a ball in front of the stumps">
-      <circle cx="340" cy="34" r="18" fill="#ffd166"/>
-      <ellipse cx="200" cy="190" rx="900" ry="46" fill="#2e9e55"/>
-      <rect x="55" y="146" width="290" height="12" rx="4" fill="#d9b77e"/>
-      <g fill="#fff3d6"><rect x="78" y="82" width="6" height="68"/><rect x="92" y="82" width="6" height="68"/><rect x="106" y="82" width="6" height="68"/></g>
-      <g class="bails" fill="#ffd166"><rect x="78" y="77" width="17" height="5"/><rect x="95" y="77" width="17" height="5"/></g>
-      <g class="bat"><rect x="141" y="62" width="8" height="34" rx="3" fill="#c62828"/><rect x="136" y="94" width="18" height="56" rx="5" fill="#e8b56b"/></g>
-      <circle class="shot" cx="166" cy="128" r="9" fill="#c62828" stroke="#fff" stroke-width="2"/>
+    <svg viewBox="0 0 360 172" role="img" aria-label="A batter hits the ball for six">
+      <ellipse cx="116" cy="156" rx="78" ry="7" fill="#000" opacity=".22"/>
+      <g fill="#fff3d6"><rect x="42" y="98" width="5" height="57" rx="2"/><rect x="53" y="98" width="5" height="57" rx="2"/><rect x="64" y="98" width="5" height="57" rx="2"/></g>
+      <g fill="#f5cf6b"><rect x="42" y="93" width="13" height="4" rx="2"/><rect x="56" y="93" width="13" height="4" rx="2"/></g>
+      <g class="batter">
+        <path d="M107 100L98 150" stroke="#f4f6f5" stroke-width="15" stroke-linecap="round"/>
+        <path d="M118 100L136 149" stroke="#fff" stroke-width="16" stroke-linecap="round"/>
+        <path d="M101 126l-7-1M100 136l-7-1M124 121l10-4M128 132l10-4" stroke="#b9c6c0" stroke-width="2"/>
+        <path d="M92 155h17M132 155h18" stroke="#16211b" stroke-width="7" stroke-linecap="round"/>
+        <path d="M101 60Q113 50 126 58L124 104H99z" fill="#2f7fe0"/>
+        <path d="M101 82h24" stroke="#f5cf6b" stroke-width="4"/>
+        <circle cx="120" cy="40" r="12" fill="#e2ab80"/>
+        <path d="M105 41A15 15 0 0 1 135 36L143 38 142 42 120 42 112 52Q105 49 105 41z" fill="#173f86"/>
+        <path d="M133 43v9M127 45h13M127 51h11" stroke="#dfe7e3" stroke-width="1.8" fill="none"/>
+        <g class="bat">
+          <rect x="140.500" y="72" width="5" height="24" rx="2.500" fill="#26343a"/>
+          <path d="M136 95q0-5 7-5t7 5v44q0 7-7 7t-7-7z" fill="#e8b56b"/><path d="M143 94v48" stroke="#c48f45" stroke-width="2"/>
+        </g>
+        <path d="M107 66L124 84 142 80" stroke="#2f7fe0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="143" cy="79" r="7" fill="#fff"/>
+      </g>
+      <path class="flash" d="M158 108l4 10 10-4-4 10 10 4-10 4 4 10-10-4-4 10-4-10-10 4 4-10-10-4 10-4-4-10 10 4z" fill="#f5cf6b"/>
+      <g class="shot"><circle r="7" fill="#d23b33"/><path d="M-3-6Q2 0-3 6" stroke="#fff" stroke-width="1.400" fill="none"/></g>
+      <text class="six" x="270" y="82" text-anchor="middle">SIX!</text>
     </svg>
-    <h1>Cricket Scorer</h1>
-    <p>Toss, score and share every match</p>
   </div>
-  <label>Team A <input id="teamA" value="Team A"></label>
-  <label>Team B <input id="teamB" value="Team B"></label>
-  <label>Team A players, one per line (optional)<textarea id="namesA" rows="3"></textarea></label>
-  <label>Team B players, one per line (optional)<textarea id="namesB" rows="3"></textarea></label>
-  <label>Players per side <input id="players" type="number" min="1" value="8"></label>
-  <label>Overs per innings <input id="overs" type="number" min="1" value="6"></label>
-  <label>Matches in series <input id="series" type="number" min="1" value="1"></label>
-  <label>Runs for a wide <input id="wide" type="number" min="0" value="1"></label>
-  <label>Runs for a no-ball <input id="noball" type="number" min="0" value="1"></label>
-  <label class="check"><input id="single" type="checkbox" checked> Last player bats alone</label>
-  <label>Chasing only? Enter target <input id="target" type="number" min="1" placeholder="Leave empty for a full match"></label>
+  <div class="segment"><button type="button" class="on" aria-current="page">New match</button><button type="button" id="toPast">Past matches</button></div>
+  <div class="teams">
+    <div class="panel">
+      <label>Team A <input id="teamA" value="Team A" autocomplete="off"></label>
+      <label id="pickA" hidden><select id="savedA" aria-label="Use a saved team for Team A"></select></label>
+      <div class="adder"><input id="addA" aria-label="Player name for Team A" placeholder="Player name" autocomplete="off" autocapitalize="words" enterkeyhint="done" maxlength="200"><button type="button" id="addBtnA">Add</button></div>
+      <p id="noteA" class="note" role="status"></p>
+      <details id="squadA" open hidden><summary id="countA"></summary><ol id="listA" class="squad"></ol></details>
+      <textarea id="namesA" hidden></textarea>
+    </div>
+    <div class="panel">
+      <label>Team B <input id="teamB" value="Team B" autocomplete="off"></label>
+      <label id="pickB" hidden><select id="savedB" aria-label="Use a saved team for Team B"></select></label>
+      <div class="adder"><input id="addB" aria-label="Player name for Team B" placeholder="Player name" autocomplete="off" autocapitalize="words" enterkeyhint="done" maxlength="200"><button type="button" id="addBtnB">Add</button></div>
+      <p id="noteB" class="note" role="status"></p>
+      <details id="squadB" open hidden><summary id="countB"></summary><ol id="listB" class="squad"></ol></details>
+      <textarea id="namesB" hidden></textarea>
+    </div>
+  </div>
+  <p class="hint">Player names are optional. They give you batting and bowling figures, and set the players per side.</p>
+  <div class="panel">
+    <label class="line"><span>Overs per innings</span><input id="overs" type="number" inputmode="numeric" min="1" value="6"></label>
+    <div class="chips" id="overPresets"><button type="button" data-overs="5">5</button><button type="button" data-overs="6">6</button><button type="button" data-overs="10">10</button><button type="button" data-overs="20">20</button></div>
+    <label class="line"><span>Players per side</span><input id="players" type="number" inputmode="numeric" min="1" value="8"></label>
+  </div>
+  <details class="panel" id="rules"><summary>Match rules</summary>
+    <label class="line"><span>Matches in series</span><input id="series" type="number" inputmode="numeric" min="1" value="1"></label>
+    <label class="line"><span>Runs for a wide</span><input id="wide" type="number" inputmode="numeric" min="0" value="1"></label>
+    <label class="line"><span>Runs for a no-ball</span><input id="noball" type="number" inputmode="numeric" min="0" value="1"></label>
+    <label class="line"><span>Overs limit per bowler <small>Needs player names</small></span><input id="maxOvers" type="number" inputmode="numeric" min="1" placeholder="None"></label>
+    <label class="line"><span>Last player bats alone</span><input id="single" type="checkbox" checked></label>
+    <label class="line"><span>Free hit after a no-ball</span><input id="freeHit" type="checkbox" checked></label>
+    <label class="line"><span>Chasing only: target <small>Leave empty for a full match</small></span><input id="target" type="number" inputmode="numeric" min="1" placeholder="None"></label>
+  </details>
   <p id="error" role="alert"></p>
   <button type="button" id="toToss" class="primary">Continue to toss</button>
+  <p id="offline" role="status"></p>
 </section>
+
+<section id="past" hidden>
+  <header><span class="brand">BailsUp</span></header>
+  <div class="segment"><button type="button" id="closePast">New match</button><button type="button" class="on" aria-current="page">Past matches</button></div>
+  <div id="pastList"></div>
+  <h2>Saved teams</h2>
+  <p class="hint">A team is saved when you start a match with its player names. It keeps the last line-up used.</p>
+  <div id="teamList"></div>
+  <h2>Backup</h2>
+  <p class="hint">Matches are kept only on this device. Save a backup file to keep them safe or move them to another phone.</p>
+  <div class="row"><button id="backup" class="primary">Save backup file</button><button id="restore">Restore from file</button></div>
+  <input id="restoreFile" type="file" accept=".json,application/json" hidden>
+  <p id="pastNote" role="status"></p>
+</section>
+
 <section id="tossScreen" hidden>
-  <h2>Toss</h2>
-  <fieldset><legend>Toss</legend>
-    <label>Who calls <select id="caller"><option value="0">Team A</option><option value="1">Team B</option></select></label>
-    <div class="row"><button type="button" class="side on" data-call="Heads">Heads</button><button type="button" class="side" data-call="Tails">Tails</button></div>
+  <header><span class="brand">BailsUp</span><button type="button" id="backSetup">Back</button></header>
+  <h1>Toss</h1>
+  <div class="panel center">
+    <div class="field"><span>Who calls?</span><select id="caller"><option value="0">Team A</option><option value="1">Team B</option></select></div>
+    <div class="field"><span>Their call</span><div class="chips"><button type="button" class="side on" data-call="Heads">Heads</button><button type="button" class="side" data-call="Tails">Tails</button></div></div>
     <label hidden>Call <select id="call"><option>Heads</option><option>Tails</option></select></label>
-    <div id="coinFace">🏏</div>
-    <button type="button" id="toss">Flip coin</button>
+    <div id="coinFace" aria-hidden="true">?</div>
     <p id="coin" role="status"></p>
     <div id="choose" class="row" hidden><button type="button" data-choose="bat">Bat</button><button type="button" data-choose="bowl">Bowl</button></div>
-  </fieldset>
-  <label>Batting first <select id="first"><option value="0">Team A</option><option value="1">Team B</option></select></label>
+    <button type="button" id="toss">Flip coin</button>
+  </div>
+  <div class="panel">
+    <div class="field"><span>Batting first</span><select id="first"><option value="0">Team A</option><option value="1">Team B</option></select></div>
+  </div>
   <button id="start" class="primary">Start match</button>
-  <button type="button" id="backSetup">Back to setup</button>
 </section>
 
 <section id="match" hidden>
-  <h2 id="title"></h2>
-  <div id="score"></div>
-  <p id="info"></p>
+  <div class="board">
+    <h2 id="title"></h2>
+    <div id="score"></div>
+    <div id="info"></div>
+  </div>
+  <div id="live"></div>
+  <div id="over"></div>
   <p id="status" role="status"></p>
-  <p id="live"></p>
-  <details id="crease"><summary>Change batters or bowler</summary>
+  <button id="choosePlayers" class="primary" hidden>Choose players</button>
+  <div id="wicket" class="panel" hidden>
+    <h3>Wicket</h3>
+    <div class="field"><span>How out</span><select id="how"><option>Bowled</option><option>Caught</option><option>LBW</option><option>Run out</option><option>Stumped</option><option>Hit wicket</option></select></div>
+    <div class="field"><span>Delivery</span><select id="wDel"><option value="">Normal</option><option value="wd">Wide</option><option value="nb">No ball</option></select></div>
+    <div class="field"><span>Who is out</span><select id="who"><option value="s">Striker</option><option value="n">Non-striker</option></select></div>
+    <label>Fielder <select id="fielder"></select></label>
+    <label>Runs completed <input id="wRuns" type="number" inputmode="numeric" min="0" value="0"></label>
+    <div class="row"><button id="wCancel">Cancel</button><button id="wSave" class="primary">Save wicket</button></div>
+  </div>
+  <div id="pad">
+    <button data-run="0">Dot</button><button data-run="1">1</button><button data-run="2">2</button><button data-run="3">3</button>
+    <button data-run="4">4</button><button data-run="6">6</button><button id="other">5 / other</button>
+    <button data-kind="wd">Wide</button><button data-kind="nb">No ball</button><button data-kind="b">Bye</button><button data-kind="lb">Leg bye</button>
+    <button data-kind="w">Wicket</button><button id="undo">Undo</button>
+  </div>
+  <button id="next" class="primary" hidden></button>
+  <button id="toSummary" class="primary">View summary</button>
+  <details id="crease" class="panel"><summary>Change batter or bowler</summary>
+    <div>
     <label>Striker <select id="s"></select></label>
     <label>Non-striker <select id="n"></select></label>
     <label>Bowler <select id="b"></select></label>
     <button id="swap">Swap strike</button>
+    <div class="row"><button id="hurtS">Striker retired hurt</button><button id="hurtN">Non-striker retired hurt</button></div>
+    </div>
   </details>
-  <div id="over"></div>
-  <div id="wicket" hidden>
-    <label>Delivery <select id="wDel"><option value="">Normal</option><option value="wd">Wide</option><option value="nb">No ball</option></select></label>
-    <label>How out <select id="how"><option>Bowled</option><option>Caught</option><option>LBW</option><option>Run out</option><option>Stumped</option><option>Hit wicket</option></select></label>
-    <label>Who is out <select id="who"><option value="s">Striker</option><option value="n">Non-striker</option></select></label>
-    <label>Catch, stumping or run out by <select id="fielder"></select></label>
-    <label>Runs completed <input id="wRuns" type="number" min="0" value="0"></label>
-    <div class="row"><button id="wSave" class="primary">Save wicket</button><button id="wCancel">Cancel</button></div>
-  </div>
-  <div id="pad">
-    <button data-run="0">Dot</button><button data-run="1">1</button><button data-run="2">2</button>
-    <button data-run="3">3</button><button data-run="4">4</button><button data-run="6">6</button>
-    <button data-kind="b">Bye</button><button data-kind="lb">Leg bye</button><button data-kind="wd">Wide</button><button data-kind="nb">No ball</button><button data-kind="w">Wicket</button>
-  </div>
-  <button id="next" class="primary" hidden></button>
-  <div class="row"><button id="undo">Undo</button><button id="end">End innings</button><button class="new">New match</button></div>
-  <button class="all">All match details</button>
-  <button id="toSummary" class="primary">View summary</button>
-  <details id="editNames"><summary>Edit player names</summary><textarea id="editA" rows="8"></textarea><textarea id="editB" rows="8"></textarea><button id="saveNames">Save names</button></details>
+  <details id="options" class="panel"><summary>Match options</summary>
+    <div>
+      <div class="row"><button id="end">End innings</button><button class="all">Match details</button></div>
+      <details id="editNames"><summary>Edit player names</summary><div id="editA"></div><div id="editB"></div><button id="saveNames" class="primary">Save names</button></details>
+      <div class="row"><button id="abandon">Abandon (no result)</button><button class="new">New match</button></div>
+    </div>
+  </details>
   <h3>Scorecard</h3>
-  <div id="history"></div>
+  <div id="history" class="panel"></div>
   <p id="saved"></p>
 </section>
+
 <section id="summary" hidden>
+  <header><span class="brand">BailsUp</span></header>
   <h2 id="resultText"></h2>
-  <div id="card"></div>
-  <div id="seriesBox"></div>
-  <label id="momBox">Player of the match <select id="mom"></select></label>
-  <label id="mosBox">Player of the series <select id="mos"></select></label>
-  <div class="row"><button id="shareImage" class="primary">Share scorecard</button><button id="shareText">Plain text</button></div>
+  <div id="superBox"><button id="superOver" class="primary">Play super over</button></div>
+  <div class="row"><button id="shareImage" class="primary">Share scorecard</button><button id="shareText">Share as text</button></div>
   <p id="shared" role="status"></p>
-  <div id="out"></div>
-  <div id="nextBox">
-    <label>Batting first in the next match <select id="nextFirst"></select></label>
+  <div id="nextBox" class="panel">
+    <div class="field"><span>Batting first in the next match</span><select id="nextFirst"></select></div>
     <button id="nextMatch" class="primary">Start next match</button>
   </div>
-  <div class="row"><button class="back">Back to scoring</button><button class="all">All match details</button></div>
-  <button class="new">New match</button>
+  <div class="awards panel">
+    <label id="momBox">Player of the match <select id="mom"></select></label>
+    <label id="mosBox">Player of the series <select id="mos"></select></label>
+  </div>
+  <div id="seriesBox" class="panel"></div>
+  <div id="card" class="panel"></div>
+  <div class="row"><button class="back">Back to scoring</button><button class="all">Match details</button></div>
+  <div class="row"><button class="new">New match</button></div>
 </section>
 
 <section id="details" hidden>
-  <h2>All match details</h2>
-  <div id="detailsBody"></div>
-  <button id="close" class="primary">Back to match</button>
+  <header><span class="brand">BailsUp</span><button id="close">Back</button></header>
+  <h1>Match details</h1>
+  <div id="detailsBody" class="panel"></div>
 </section>
+
 <section id="viewer" hidden>
-  <h2 id="vTitle"></h2>
-  <div class="live"><div id="vScore"></div><p id="vInfo"></p></div>
-  <div class="row"><button data-tab="live">Live</button><button data-tab="card">Scorecard</button><button data-tab="series">Series</button></div>
+  <div class="board">
+    <h2 id="vTitle"></h2>
+    <div id="vScore"></div>
+    <div id="vInfo"></div>
+  </div>
+  <div class="segment"><button data-tab="live">Live</button><button data-tab="card">Scorecard</button><button data-tab="series">Series</button></div>
   <div id="vBody"></div>
-  <p>Read only. Updates from the umpire screen.</p>
+  <p class="hint">Read only. Updates from the scoring screen.</p>
 </section>
 </main>
 <dialog id="pick"><h3 id="pickTitle"></h3><div id="pickList"></div><div class="row"><button id="pickUndo">Undo last ball</button><button id="pickLater">Close</button></div></dialog>
+<dialog id="otherBox"><h3 id="otherTitle"></h3><div id="otherList"></div><div class="row"><button id="otherCancel">Cancel</button></div></dialog>
 <div id="fx" aria-hidden="true"></div>
-<dialog id="toast"><form method="dialog"><p id="toastText"></p><button>OK</button></form></dialog>
-<dialog id="sure"><form method="dialog"><p id="sureText"></p><div class="row"><button value="yes" class="primary">Yes</button><button value="no">No</button></div></form></dialog>
+<dialog id="toast"><form method="dialog"><p id="toastText"></p><button class="primary">OK</button></form></dialog>
+<dialog id="sure"><form method="dialog"><p id="sureText"></p><div class="row"><button value="no">No</button><button value="yes" class="primary">Yes</button></div></form></dialog>
 <script src="app.js"></script>
 </body>
 </html>
